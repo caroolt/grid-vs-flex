@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grid vs Flexbox - Quando Usar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="%23ffffff" opacity="0.05"/><circle cx="80" cy="40" r="1" fill="%23ffffff" opacity="0.03"/><circle cx="40" cy="80" r="1" fill="%23ffffff" opacity="0.04"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>') repeat;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 60px;
+            position: relative;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            z-index: 2;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            border-radius: 50%;
+            filter: blur(20px);
+            opacity: 0.6;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff, #e0e7ff, #c7d2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+            letter-spacing: -0.02em;
+            position: relative;
+        }
+        
+        .header h1::after {
+            content: '⚡';
+            position: absolute;
+            top: -10px;
+            right: -40px;
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .header p:first-of-type {
+            font-size: 1.4rem;
+            font-weight: 400;
+            margin-bottom: 10px;
+        }
+
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .method-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+        
+        .method-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .method-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.3);
+        }
+        
+        .method-card:hover::before {
+            left: 100%;
+        }
+
+        .method-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .method-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: inherit;
+            filter: blur(10px);
+            z-index: -1;
+        }
+
+        .flexbox-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .grid-title {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 50%, #43e97b 100%);
+            box-shadow: 0 10px 30px rgba(79, 172, 254, 0.4);
+        }
+
+        .when-to-use {
+            margin-bottom: 25px;
+        }
+
+        .when-to-use h3 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .use-case {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            border-image: linear-gradient(135deg, #667eea, #764ba2) 1;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .use-case::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .use-case:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .use-case:hover::before {
+            left: 100%;
+        }
+
+        .demo-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        
+        .demo-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .demo-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .demo-btn.active {
+            transform: scale(1.05);
+        }
+
+        .flex-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            color: white;
+        }
+
+        .flex-btn:hover {
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .grid-btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe, #43e97b);
+            color: white;
+        }
+
+        .grid-btn:hover {
+            box-shadow: 0 15px 35px rgba(79, 172, 254, 0.4);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .demo-area {
+            min-height: 320px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .demo-area:not(.hidden) {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .demo-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .demo-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .demo-item:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .demo-item:hover::before {
+            transform: translateX(100%);
+        }
+
+        /* Flex demos */
+        .flex-demo {
+            display: flex;
+            gap: 15px;
+            height: 100%;
+            align-items: stretch;
+        }
+
+        .flex-demo.flex-column {
+            flex-direction: column;
+        }
+
+        .flex-demo.flex-center {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flex-demo.flex-between {
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Grid demos */
+        .grid-demo {
+            display: grid;
+            gap: 15px;
+            height: 100%;
+        }
+
+        .grid-demo.grid-layout {
+            grid-template-columns: 1fr 2fr 1fr;
+            grid-template-rows: auto 1fr auto;
+            grid-template-areas: 
+                "header header header"
+                "sidebar content aside"
+                "footer footer footer";
+        }
+
+        .grid-demo.grid-cards {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+
+        .grid-demo.grid-masonry {
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 80px;
+        }
+
+        .grid-item-1 { grid-area: header; }
+        .grid-item-2 { grid-area: sidebar; }
+        .grid-item-3 { grid-area: content; }
+        .grid-item-4 { grid-area: aside; }
+        .grid-item-5 { grid-area: footer; }
+
+        .masonry-1 { grid-row: span 1; }
+        .masonry-2 { grid-row: span 2; }
+        .masonry-3 { grid-row: span 1; }
+        .masonry-4 { grid-row: span 3; }
+        .masonry-5 { grid-row: span 1; }
+        .masonry-6 { grid-row: span 2; }
+
+        /* Novas demonstrações Flexbox */
+        .flex-demo.flex-sidebar {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .sidebar {
+            flex: 0 0 200px;
+            min-height: 200px;
+        }
+        
+        .main-content {
+            flex: 1;
+            min-height: 200px;
+        }
+        
+        .flex-demo.flex-cards {
+            display: flex;
+            gap: 15px;
+            align-items: stretch;
+        }
+        
+        .flex-card {
+            flex: 1;
+            min-height: auto;
+        }
+        
+        .flex-demo.flex-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+        }
+        
+        .form-group {
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+        }
+        
+        .form-button {
+            width: 150px;
+        }
+
+        /* Novas demonstrações Grid */
+        .grid-demo.grid-dashboard {
+            display: grid;
+            grid-template-columns: 200px 1fr 1fr 1fr;
+            grid-template-rows: 60px 120px 120px 100px;
+            gap: 15px;
+            grid-template-areas:
+                "header header header header"
+                "sidebar widget1 widget2 widget3"
+                "sidebar widget4 chart chart"
+                "sidebar stats stats stats";
+        }
+        
+        .dash-header { grid-area: header; }
+        .dash-sidebar { grid-area: sidebar; }
+        .dash-widget1 { grid-area: widget1; }
+        .dash-widget2 { grid-area: widget2; }
+        .dash-widget3 { grid-area: widget3; }
+        .dash-widget4 { grid-area: widget4; }
+        .dash-chart { grid-area: chart; }
+        .dash-stats { grid-area: stats; }
+        
+        .grid-demo.grid-magazine {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 200px;
+            grid-template-rows: 60px 200px 120px 80px;
+            gap: 15px;
+            grid-template-areas:
+                "header header header sidebar"
+                "hero hero article1 sidebar"
+                "article2 article3 article1 ads"
+                "article2 article3 . ads";
+        }
+        
+        .mag-header { grid-area: header; }
+        .mag-hero { grid-area: hero; }
+        .mag-article1 { grid-area: article1; }
+        .mag-article2 { grid-area: article2; }
+        .mag-article3 { grid-area: article3; }
+        .mag-sidebar { grid-area: sidebar; }
+        .mag-ads { grid-area: ads; }
+        
+        .grid-demo.grid-masonry-layout {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 60px;
+            gap: 15px;
+        }
+        
+        .masonry-item-1 { grid-row: span 1; }
+        .masonry-item-2 { grid-row: span 2; }
+        .masonry-item-3 { grid-row: span 1; }
+        .masonry-item-4 { grid-row: span 4; }
+        .masonry-item-5 { grid-row: span 1; }
+        .masonry-item-6 { grid-row: span 2; }
+        .masonry-item-7 { grid-row: span 1; }
+        .masonry-item-8 { grid-row: span 2; }
+        .masonry-item-9 { grid-row: span 1; }
+
+        .demo-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+        }
+        
+        .demo-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            margin-top: 40px;
+            box-shadow: 0 20px 50px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .summary::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .summary h2 {
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .summary p {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .comparison-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                margin-bottom: 30px;
+            }
+            
+            .method-card {
+                padding: 20px;
+            }
+            
+            .demo-controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            
+            .demo-btn {
+                width: 100%;
+                max-width: 220px;
+                padding: 12px 16px;
+                font-size: 0.8rem;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+            
+            .method-title {
+                font-size: 1.5rem;
+                padding: 12px;
+            }
+            
+            .demo-section {
+                padding: 20px;
+            }
+            
+            .demo-title {
+                font-size: 1.3rem;
+            }
+            
+            .demo-area {
+                min-height: 250px;
+                padding: 15px;
+            }
+            
+            .grid-demo.grid-layout {
+                grid-template-columns: 1fr;
+                grid-template-areas: 
+                    "header"
+                    "content"
+                    "sidebar"
+                    "aside"
+                    "footer";
+            }
+            
+            .grid-demo.grid-cards {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            
+            .grid-demo.grid-masonry {
+                grid-template-columns: repeat(2, 1fr);
+                grid-auto-rows: 60px;
+            }
+            
+            /* Responsividade das novas demos */
+            .flex-demo.flex-sidebar {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                flex: none;
+                min-height: 80px;
+            }
+            
+            .main-content {
+                min-height: 120px;
+            }
+            
+            .flex-demo.flex-cards {
+                flex-direction: column;
+            }
+            
+            .flex-demo.flex-form {
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 200px;
+                gap: 15px;
+            }
+            
+            .form-group {
+                max-width: 280px;
+            }
+            
+            .form-button {
+                width: 130px;
+            }
+            
+            .grid-demo.grid-dashboard {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "sidebar"
+                    "widget1"
+                    "widget2"
+                    "widget3"
+                    "widget4"
+                    "chart"
+                    "stats";
+            }
+            
+            .grid-demo.grid-magazine {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "hero"
+                    "article1"
+                    "article2"
+                    "article3"
+                    "sidebar"
+                    "ads";
+            }
+            
+            .grid-demo.grid-masonry-layout {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .summary {
+                padding: 20px;
+                margin-top: 20px;
+            }
+            
+            .summary h2 {
+                font-size: 1.5rem;
+            }
+            
+            .summary p {
+                font-size: 1rem;
+            }
+            
+            .tips-section {
+                padding: 20px !important;
+                margin-top: 20px !important;
+            }
+            
+            .tips-section h2 {
+                font-size: 1.5rem !important;
+            }
+            
+            .tips-section > div {
+                grid-template-columns: 1fr !important;
+                gap: 15px !important;
+            }
+            
+            .tip-card {
+                padding: 15px !important;
+            }
+            
+            .tip-card h3 {
+                font-size: 1.1rem !important;
+            }
+            
+            .tip-card ul {
+                font-size: 0.9rem !important;
+            }
+            
+            .tip-card p {
+                font-size: 0.9rem !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .method-title {
+                font-size: 1.3rem;
+            }
+            
+            .demo-area {
+                min-height: 200px;
+                padding: 10px;
+            }
+            
+            .demo-item {
+                padding: 15px 10px;
+                font-size: 0.9rem;
+            }
+            
+            .grid-demo.grid-masonry {
+                grid-template-columns: 1fr;
+                grid-auto-rows: 50px;
+            }
+            
+            .grid-demo.grid-masonry-layout {
+                grid-template-columns: 1fr;
+                grid-auto-rows: 50px;
+            }
+            
+            .use-case {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .when-to-use h3 {
+                font-size: 1.1rem;
+            }
+            
+            .header p {
+                font-size: 0.9rem !important;
+                padding: 0 5px !important;
+            }
+            
+            .tips-section {
+                padding: 15px !important;
+            }
+            
+            .tips-section h2 {
+                font-size: 1.3rem !important;
+                margin-bottom: 15px !important;
+            }
+            
+            .tip-card {
+                padding: 12px !important;
+            }
+            
+            .tip-card h3 {
+                font-size: 1rem !important;
+                margin-bottom: 8px !important;
+            }
+            
+            .tip-card ul {
+                font-size: 0.85rem !important;
+                line-height: 1.4 !important;
+            }
+            
+            .tip-card p {
+                font-size: 0.85rem !important;
+                line-height: 1.4 !important;
+            }
+            
+            .summary h2 {
+                font-size: 1.3rem !important;
+            }
+            
+            .summary p {
+                font-size: 0.9rem !important;
+                line-height: 1.5 !important;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .container {
+                padding: 5px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header p {
+                font-size: 0.8rem !important;
+                padding: 0 !important;
+            }
+            
+            .method-card {
+                padding: 15px;
+            }
+            
+            .method-title {
+                font-size: 1.2rem;
+                padding: 10px;
+            }
+            
+            .demo-btn {
+                padding: 10px 12px;
+                font-size: 0.75rem;
+                max-width: 180px;
+            }
+            
+            .demo-area {
+                min-height: 180px;
+                padding: 8px;
+            }
+            
+            .demo-item {
+                padding: 12px 8px;
+                font-size: 0.8rem;
+            }
+            
+            .use-case {
+                padding: 8px;
+                font-size: 0.8rem;
+                line-height: 1.4;
+            }
+            
+            .summary {
+                padding: 15px;
+            }
+            
+            .summary h2 {
+                font-size: 1.2rem !important;
+            }
+            
+            .summary p {
+                font-size: 0.8rem !important;
+                line-height: 1.4 !important;
+            }
+            
+            .tips-section {
+                padding: 10px !important;
+                margin-top: 15px !important;
+            }
+            
+            .tips-section h2 {
+                font-size: 1.2rem !important;
+                margin-bottom: 12px !important;
+            }
+            
+            .tip-card {
+                padding: 10px !important;
+                margin-bottom: 10px;
+            }
+            
+            .tip-card h3 {
+                font-size: 0.95rem !important;
+                margin-bottom: 6px !important;
+            }
+            
+            .tip-card ul, .tip-card p {
+                font-size: 0.8rem !important;
+                line-height: 1.3 !important;
+            }
+            
+            .tip-card ul {
+                padding-left: 15px;
+            }
+            
+            .disclaimer {
+                padding: 15px !important;
+                font-size: 0.8rem !important;
+            }
+        }
+        
+        /* Animações */
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-20px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Melhorias na seção de dicas */
+        .tips-section {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px) !important;
+            border-radius: 25px !important;
+            padding: 40px !important;
+            margin-top: 40px !important;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.2) !important;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .tips-section h2 {
+            font-size: 2.2rem !important;
+            font-weight: 800 !important;
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            background-clip: text !important;
+            margin-bottom: 35px !important;
+            position: relative;
+        }
+        
+        .tips-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+        
+        .tip-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05)) !important;
+            padding: 25px !important;
+            border-radius: 15px !important;
+            border-left: 4px solid !important;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .tip-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .tip-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+        
+        .tip-card:hover::before {
+            left: 100%;
+        }
+        
+        .tip-card h3 {
+            font-weight: 700 !important;
+            margin-bottom: 15px !important;
+            font-size: 1.3rem !important;
+        }
+        
+        .tip-card ul, .tip-card p {
+            line-height: 1.7 !important;
+        }
+        
+        /* Efeito de entrada para os cards */
+        .method-card, .demo-section, .summary, .tips-section {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .method-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        /* Container com z-index */
+        .container {
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Grid vs Flexbox</h1>
+            <p>Duas poderosas ferramentas de layout CSS que resolvem problemas diferentes.</p>
+            <p style="font-size: 1rem; margin-top: 10px; opacity: 0.9;">Aprenda quando usar cada uma com explicações detalhadas e exemplos práticos!</p>
+        </div>
+
+        <div class="comparison-container">
+            <div class="method-card">
+                <div class="method-title flexbox-title">
+                    🔧 Flexbox
+                </div>
+                <div class="when-to-use">
+                    <h3>Use Flexbox quando:</h3>
+                    <div class="use-case">
+                        <strong>Layouts unidimensionais:</strong> Perfeito para organizar elementos em uma única direção (linha ou coluna). Ideal quando você precisa controlar o alinhamento e distribuição em apenas um eixo.
+                    </div>
+                    <div class="use-case">
+                        <strong>Centralização fácil:</strong> A maneira mais simples de centralizar conteúdo vertical e horizontalmente. Com apenas 3 linhas de CSS você resolve o que antes era complexo.
+                    </div>
+                    <div class="use-case">
+                        <strong>Distribuição inteligente:</strong> Distribui automaticamente o espaço disponível entre os elementos, adaptando-se ao tamanho da tela sem media queries.
+                    </div>
+                    <div class="use-case">
+                        <strong>Navegação responsiva:</strong> Cria menus que se adaptam naturalmente, empurrando itens para as bordas ou centralizando conforme necessário.
+                    </div>
+                    <div class="use-case">
+                        <strong>Componentes flexíveis:</strong> Cards que crescem juntos, botões que se alinham perfeitamente, formulários que se ajustam ao conteúdo.
+                    </div>
+                </div>
+            </div>
+
+            <div class="method-card">
+                <div class="method-title grid-title">
+                    🎯 Grid
+                </div>
+                <div class="when-to-use">
+                    <h3>Use Grid quando:</h3>
+                    <div class="use-case">
+                        <strong>Layouts bidimensionais:</strong> Quando você precisa controlar simultaneamente linhas E colunas. Grid é a única ferramenta que oferece controle total em ambas as dimensões.
+                    </div>
+                    <div class="use-case">
+                        <strong>Estruturas complexas:</strong> Páginas completas, dashboards, interfaces com múltiplas seções. Grid permite definir áreas nomeadas que facilitam a manutenção.
+                    </div>
+                    <div class="use-case">
+                        <strong>Sobreposição controlada:</strong> Elementos que ocupam múltiplas células ou se sobrepõem de forma planejada. Impossível de fazer com Flexbox de forma limpa.
+                    </div>
+                    <div class="use-case">
+                        <strong>Galerias adaptáveis:</strong> Grids que se reorganizam automaticamente baseados no espaço disponível, mantendo proporções e alinhamentos perfeitos.
+                    </div>
+                    <div class="use-case">
+                        <strong>Templates semânticos:</strong> Defina áreas como 'header', 'sidebar', 'content' e reorganize-as facilmente para diferentes telas sem alterar o HTML.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 class="demo-title">Demonstrações Interativas</h2>
+            
+            <div class="demo-controls">
+                <button class="demo-btn flex-btn active" onclick="showDemo('flex-center')">
+                    Flexbox - Centralização
+                </button>
+                <button class="demo-btn flex-btn" onclick="showDemo('flex-navigation')">
+                    Flexbox - Navegação
+                </button>
+                <button class="demo-btn flex-btn" onclick="showDemo('flex-sidebar')">
+                    Flexbox - Sidebar Layout
+                </button>
+                <button class="demo-btn flex-btn" onclick="showDemo('flex-cards')">
+                    Flexbox - Cards Flexíveis
+                </button>
+                <button class="demo-btn flex-btn" onclick="showDemo('flex-form')">
+                    Flexbox - Formulário
+                </button>
+                <button class="demo-btn grid-btn" onclick="showDemo('grid-layout')">
+                    Grid - Layout Completo
+                </button>
+                <button class="demo-btn grid-btn" onclick="showDemo('grid-gallery')">
+                    Grid - Galeria
+                </button>
+                <button class="demo-btn grid-btn" onclick="showDemo('grid-dashboard')">
+                    Grid - Dashboard
+                </button>
+                <button class="demo-btn grid-btn" onclick="showDemo('grid-magazine')">
+                    Grid - Layout Magazine
+                </button>
+                <button class="demo-btn grid-btn" onclick="showDemo('grid-masonry')">
+                    Grid - Masonry Layout
+                </button>
+            </div>
+
+            <div id="flex-center" class="demo-area">
+                <div class="flex-demo flex-center">
+                    <div class="demo-item">Item Centralizado</div>
+                </div>
+            </div>
+
+            <div id="flex-navigation" class="demo-area hidden">
+                <div class="flex-demo flex-between">
+                    <div class="demo-item">Logo</div>
+                    <div class="demo-item">Menu</div>
+                    <div class="demo-item">Login</div>
+                </div>
+            </div>
+
+            <div id="grid-layout" class="demo-area hidden">
+                <div class="grid-demo grid-layout">
+                    <div class="demo-item grid-item-1">Header</div>
+                    <div class="demo-item grid-item-2">Sidebar</div>
+                    <div class="demo-item grid-item-3">Content</div>
+                    <div class="demo-item grid-item-4">Aside</div>
+                    <div class="demo-item grid-item-5">Footer</div>
+                </div>
+            </div>
+
+            <div id="grid-gallery" class="demo-area hidden">
+                <div class="grid-demo grid-cards">
+                    <div class="demo-item">Card 1</div>
+                    <div class="demo-item">Card 2</div>
+                    <div class="demo-item">Card 3</div>
+                    <div class="demo-item">Card 4</div>
+                    <div class="demo-item">Card 5</div>
+                    <div class="demo-item">Card 6</div>
+                </div>
+            </div>
+
+            <!-- Novas Demonstrações Flexbox -->
+            <div id="flex-sidebar" class="demo-area hidden">
+                <div class="flex-demo flex-sidebar">
+                    <div class="demo-item sidebar">Sidebar</div>
+                    <div class="demo-item main-content">
+                        <div style="margin-bottom: 10px;">Conteúdo Principal</div>
+                        <div style="font-size: 0.9rem; opacity: 0.8;">Layout com sidebar fixa e conteúdo flexível</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="flex-cards" class="demo-area hidden">
+                <div class="flex-demo flex-cards">
+                    <div class="demo-item flex-card">
+                        <div style="font-weight: bold; margin-bottom: 5px;">Card Pequeno</div>
+                        <div style="font-size: 0.8rem;">Conteúdo mínimo</div>
+                    </div>
+                    <div class="demo-item flex-card">
+                        <div style="font-weight: bold; margin-bottom: 5px;">Card Médio</div>
+                        <div style="font-size: 0.8rem;">Este card tem mais conteúdo e cresce automaticamente para ocupar o espaço disponível</div>
+                    </div>
+                    <div class="demo-item flex-card">
+                        <div style="font-weight: bold; margin-bottom: 5px;">Card Grande</div>
+                        <div style="font-size: 0.8rem;">Este é o maior card com muito mais conteúdo. O Flexbox distribui o espaço proporcionalmente entre todos os cards, garantindo que todos tenham a mesma altura</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="flex-form" class="demo-area hidden">
+                <div class="flex-demo flex-form">
+                    <div class="demo-item form-group">
+                        <div style="font-weight: bold; margin-bottom: 5px;">Nome</div>
+                        <div style="background: rgba(255,255,255,0.3); padding: 8px; border-radius: 5px; font-size: 0.9rem;">Input flexível</div>
+                    </div>
+                    <div class="demo-item form-group">
+                        <div style="font-weight: bold; margin-bottom: 5px;">Email</div>
+                        <div style="background: rgba(255,255,255,0.3); padding: 8px; border-radius: 5px; font-size: 0.9rem;">Input flexível</div>
+                    </div>
+                    <div class="demo-item form-button">
+                        <div style="background: rgba(255,255,255,0.4); padding: 15px; border-radius: 8px; text-align: center; font-weight: bold;">Enviar</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Novas Demonstrações Grid -->
+            <div id="grid-dashboard" class="demo-area hidden">
+                <div class="grid-demo grid-dashboard">
+                    <div class="demo-item dash-header">Dashboard Header</div>
+                    <div class="demo-item dash-sidebar">Menu</div>
+                    <div class="demo-item dash-widget1">Widget 1</div>
+                    <div class="demo-item dash-widget2">Widget 2</div>
+                    <div class="demo-item dash-widget3">Widget 3</div>
+                    <div class="demo-item dash-widget4">Widget 4</div>
+                    <div class="demo-item dash-chart">Gráfico Principal</div>
+                    <div class="demo-item dash-stats">Estatísticas</div>
+                </div>
+            </div>
+
+            <div id="grid-magazine" class="demo-area hidden">
+                <div class="grid-demo grid-magazine">
+                    <div class="demo-item mag-header">Header da Revista</div>
+                    <div class="demo-item mag-hero">Artigo Principal</div>
+                    <div class="demo-item mag-article1">Artigo 1</div>
+                    <div class="demo-item mag-article2">Artigo 2</div>
+                    <div class="demo-item mag-article3">Artigo 3</div>
+                    <div class="demo-item mag-sidebar">Sidebar</div>
+                    <div class="demo-item mag-ads">Publicidade</div>
+                </div>
+            </div>
+
+            <div id="grid-masonry" class="demo-area hidden">
+                <div class="grid-demo grid-masonry-layout">
+                    <div class="demo-item masonry-item-1">Item 1</div>
+                    <div class="demo-item masonry-item-2">Item 2<br/>Mais alto</div>
+                    <div class="demo-item masonry-item-3">Item 3</div>
+                    <div class="demo-item masonry-item-4">Item 4<br/>Muito<br/>Mais<br/>Alto</div>
+                    <div class="demo-item masonry-item-5">Item 5</div>
+                    <div class="demo-item masonry-item-6">Item 6<br/>Médio</div>
+                    <div class="demo-item masonry-item-7">Item 7</div>
+                    <div class="demo-item masonry-item-8">Item 8<br/>Alto</div>
+                    <div class="demo-item masonry-item-9">Item 9</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h2>Resumo Técnico</h2>
+            <p>
+                <strong>Flexbox (display: flex)</strong> é um sistema de layout unidimensional que controla o alinhamento e distribuição de elementos ao longo de um eixo principal. Ideal para componentes e seções menores onde você precisa de flexibilidade no tamanho dos itens.
+            </p>
+            <p style="margin-top: 15px;">
+                <strong>Grid (display: grid)</strong> é um sistema bidimensional que oferece controle preciso sobre linhas e colunas simultaneamente. Perfeito para layouts de página e estruturas complexas que requerem posicionamento exato.
+            </p>
+            <p style="margin-top: 15px; font-style: italic;">
+                💡 <strong>Dica profissional:</strong> Não é uma questão de "ou isso ou aquilo" - combine ambos! Use Grid para a estrutura geral e Flexbox para os componentes internos.
+            </p>
+        </div>
+        
+        <div class="tips-section" style="background: white; border-radius: 15px; padding: 30px; margin-top: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <h2 style="text-align: center; margin-bottom: 25px; color: #555; font-size: 1.8rem;">Dicas Práticas</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+                <div class="tip-card" style="background: linear-gradient(135deg, #f8f9ff, #e8eaff); padding: 20px; border-radius: 10px; border-left: 4px solid #6a5acd;">
+                    <h3 style="color: #6a5acd; margin-bottom: 10px; font-size: 1.2rem;">🛠️ Quando começar com Flexbox</h3>
+                    <ul style="margin: 0; padding-left: 20px; line-height: 1.6;">
+                        <li>Navegação horizontal</li>
+                        <li>Centralizar um elemento</li>
+                        <li>Cards em linha</li>
+                        <li>Botões de ação</li>
+                        <li>Formulários simples</li>
+                    </ul>
+                </div>
+                
+                <div class="tip-card" style="background: linear-gradient(135deg, #f0f8ff, #e0f0ff); padding: 20px; border-radius: 10px; border-left: 4px solid #4169e1;">
+                    <h3 style="color: #4169e1; margin-bottom: 10px; font-size: 1.2rem;">🎯 Quando partir para Grid</h3>
+                    <ul style="margin: 0; padding-left: 20px; line-height: 1.6;">
+                        <li>Layout de página completa</li>
+                        <li>Dashboard com widgets</li>
+                        <li>Galeria de imagens</li>
+                        <li>Sobreposição de elementos</li>
+                        <li>Layouts complexos responsivos</li>
+                    </ul>
+                </div>
+                
+                <div class="tip-card" style="background: linear-gradient(135deg, #fff8f0, #fff0e0); padding: 20px; border-radius: 10px; border-left: 4px solid #ff8c00;">
+                    <h3 style="color: #ff8c00; margin-bottom: 10px; font-size: 1.2rem;">⚡ Combinação Poderosa</h3>
+                    <p style="margin: 0; line-height: 1.6;">Use Grid para definir as áreas principais (header, main, sidebar, footer) e Flexbox dentro de cada área para organizar o conteúdo. Esta é a abordagem mais profissional!</p>
+                </div>
+                
+                <div class="tip-card" style="background: linear-gradient(135deg, #f0fff8, #e0ffe8); padding: 20px; border-radius: 10px; border-left: 4px solid #32cd32;">
+                    <h3 style="color: #32cd32; margin-bottom: 10px; font-size: 1.2rem;">📱 Responsividade</h3>
+                    <p style="margin: 0; line-height: 1.6;">Grid: Use <code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px;">auto-fit</code> e <code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px;">minmax()</code><br>Flexbox: Use <code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px;">flex-wrap</code> e <code style="background: rgba(0,0,0,0.1); padding: 2px 4px; border-radius: 3px;">flex-grow</code></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="disclaimer" style="text-align: center; padding: 20px; color: white; font-size: 0.9rem; opacity: 0.8; margin-top: 20px;">
+            © 2019 Carolina Teixeira
+        </div>
+    </div>
+
+    <script>
+        function showDemo(demoId) {
+            const demos = document.querySelectorAll('.demo-area');
+            demos.forEach(demo => demo.classList.add('hidden'));
+            
+            const buttons = document.querySelectorAll('.demo-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(demoId).classList.remove('hidden');
+            
+            event.target.classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.method-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.animation = 'slideInUp 0.6s ease forwards';
+                }, index * 200);
+            });
+        });
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            
+            .method-card {
+                opacity: 0;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
